@@ -1,0 +1,47 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ai-resume-analyzer-ml
+  labels:
+    app: resume-analyzer
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: resume-analyzer
+  template:
+    metadata:
+      labels:
+        app: resume-analyzer
+    spec:
+      containers:
+      - name: backend
+        image: your-registry/ai-resume-analyzer:latest
+        ports:
+        - containerPort: 8000
+        env:
+        - name: REDIS_HOST
+          value: "redis-service"
+        - name: MLFLOW_TRACKING_URI
+          value: "http://mlflow-service:5000"
+        - name: EMBEDDING_MODEL
+          value: "BAAI/bge-large-en-v1.5"
+        resources:
+          requests:
+            memory: "2Gi"
+            cpu: "1000m"
+          limits:
+            memory: "4Gi"
+            cpu: "2000m"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: resume-analyzer-service
+spec:
+  type: ClusterIP
+  selector:
+    app: resume-analyzer
+  ports:
+  - port: 80
+    targetPort: 8000
